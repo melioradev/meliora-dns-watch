@@ -1,0 +1,32 @@
+// Settings of Meliora DNS Watch. Change the lines marked with "→".
+// Nothing secret belongs in this file. The token and the key are stored with "npx wrangler secret put".
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "dns-watch",
+  "main": "node_modules/meliora-dns-watch/src/worker.mjs",
+  "compatibility_date": "2026-12-17",
+
+  // The Worker has no web address. It only runs on its schedule.
+  "workers_dev": false,
+  "preview_urls": false,
+
+  // Every hour, at 17 minutes past. Once a day at 06:17 UTC would be "17 6 * * *".
+  "triggers": {"crons": ["17 * * * *"]},
+
+  // The private bucket for the copies. Don't switch on public access for it.
+  "r2_buckets": [{"binding": "SNAPSHOTS", "bucket_name": "dns-watch"}],
+
+  "vars": {
+    // → Your domains, each with its zone ID. The dashboard shows the ID on the domain's Overview page, under API.
+    "ZONES": {"example.com": "00000000000000000000000000000000"},
+    // → Who gets the emails (several with commas). Best at another domain than the ones above.
+    "ALERT_TO": "you@example.net",
+    // → The sender: an address that your email service lets you send from.
+    "ALERT_FROM": "DNS Watch <dns-watch@example.com>"
+  },
+
+  // To send with Cloudflare Email instead of SMTP2GO, take away the two slashes before the next line.
+  // "send_email": [{"name": "EMAIL"}],
+
+  "observability": {"enabled": true, "traces": {"enabled": true}}
+}

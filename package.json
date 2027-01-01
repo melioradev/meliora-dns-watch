@@ -1,0 +1,47 @@
+{
+  "name": "meliora-dns-watch",
+  "version": "0.1.0",
+  "description": "Saves the DNS records of your Cloudflare domains and sends an email when one is added, changed or deleted. A scheduled Cloudflare Worker that only reads DNS, with no dependencies.",
+  "keywords": [
+    "dns",
+    "dns-records",
+    "backup",
+    "monitoring",
+    "alerts",
+    "cloudflare",
+    "cloudflare-workers",
+    "r2",
+    "security"
+  ],
+  "homepage": "https://github.com/melioradev/meliora-dns-watch#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/melioradev/meliora-dns-watch.git"
+  },
+  "bugs": {
+    "url": "https://github.com/melioradev/meliora-dns-watch/issues"
+  },
+  "author": "Meliora Novotech Ltd (https://melioranovotech.com)",
+  "license": "SEE LICENSE IN LICENSE",
+  "type": "module",
+  "exports": {
+    ".": "./src/worker.mjs",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "src/",
+    "template/",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "check": "node --check src/worker.mjs && node --check src/cloudflare.mjs && node --check src/diff.mjs && node --check src/mail.mjs && node --check src/report.mjs && node --check scripts/screenshots.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "screenshots": "node scripts/screenshots.mjs",
+    "prepublishOnly": "npm run check"
+  },
+  "devDependencies": {
+    "marked": "18.4.5",
+    "playwright": "1.64.0",
+    "wrangler": "4.177.0"
+  }
+}

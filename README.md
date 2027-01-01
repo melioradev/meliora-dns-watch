@@ -87,19 +87,20 @@ cp node_modules/meliora-dns-watch/template/wrangler.jsonc .
 | `ALERT_TO` | Who gets the emails, separated by commas. **Use an address at another domain.** If someone changes the mail records of `example.com`, an email to `you@example.com` may never reach you. |
 | `ALERT_FROM` | The sender, such as `DNS Watch <dns-watch@example.com>`. Your email service must let you send from it. |
 | `crons` | When it runs, in UTC. The default is every hour. |
+| `account_id` | Only if your Cloudflare login has more than one account: the ID of the one the Worker goes in. `npx wrangler whoami` lists them. |
 
 **3. Make the token that reads your DNS**
 
-In the Cloudflare dashboard, open **My Profile → API Tokens → Create Token** and choose a custom token:
+In the Cloudflare dashboard, open your profile's **Settings → API credentials → API tokens** ([direct link](https://dash.cloudflare.com/?to=/:account/settings/profile/api-tokens)). Choose **Create token → Start from scratch → Start with a Zone policy**:
 
-- **Permissions:** `Zone` · `DNS` · `Read`. Nothing else.
-- **Zone Resources:** `Include` · `Specific zone` · your domain. Add a row for each domain in `ZONES`.
+- **Zones:** only the domains in `ZONES`.
+- **Permissions:** `DNS`, with `Read`. Nothing else.
 
 Don't reuse a token that can do more. Cloudflare shows the token once; you need it in step 5.
 
 **4. Choose how the email is sent**
 
-- **[SMTP2GO](https://www.smtp2go.com/):** make an API key that may send email, and verify the sender's domain there.
+- **[SMTP2GO](https://www.smtp2go.com/):** under **Sending → API Keys**, make a key that may only send email. Verify the sender's domain there too.
 - **[Cloudflare Email](https://developers.cloudflare.com/email-service/):** take away the two slashes before `"send_email"` in `wrangler.jsonc`. The sender's domain must be set up for it. On the free Workers plan, the receiver must be a [verified destination address](https://developers.cloudflare.com/email-service/configuration/destination-addresses/).
 
 If there is an SMTP2GO key, that one is used.

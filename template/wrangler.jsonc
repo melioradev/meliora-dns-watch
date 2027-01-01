@@ -3,6 +3,8 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "dns-watch",
+  // If your Cloudflare login has more than one account, take away the two slashes and fill in the ID of the right one.
+  // "account_id": "<account ID>",
   "main": "node_modules/meliora-dns-watch/src/worker.mjs",
   "compatibility_date": "2026-12-17",
 

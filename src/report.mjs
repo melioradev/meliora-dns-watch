@@ -12,14 +12,16 @@ const count = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 // On one line, with control characters and the marks that turn text around written out.
 export const oneLine = text => String(text).replace(/[\p{Cc}\u2028\u2029\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/gu, c => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`);
 
-// As code inside a Markdown table: the fence is longer than any row of backticks in the text.
+// As code in Markdown: the fence is longer than any row of backticks in the text.
 export function code(text) {
   const line = oneLine(text);
   if (!line) return '';
   const fence = '`'.repeat(Math.max(0, ...(line.match(/`+/g) || []).map(s => s.length)) + 1);
   const pad = line.startsWith('`') || line.endsWith('`') ? ' ' : '';
-  return `${fence}${pad}${line.replaceAll('|', '\\|')}${pad}${fence}`;
+  return `${fence}${pad}${line}${pad}${fence}`;
 }
+// In a table, a | would start the next column.
+const cell = text => code(text).replaceAll('|', '\\|');
 
 const contentOf = record => record.content ?? JSON.stringify(record.data ?? null);
 const ttlOf = record => (record.ttl === 1 ? 'Auto' : `${record.ttl} s`);
@@ -73,7 +75,7 @@ function order(zone) { // the domain itself first, then by name
 }
 
 export function snapshotMarkdown({zone, takenAt, records, changes, since, files}) {
-  const row = r => `| ${[code(r.type), code(r.name), code(contentOf(r)), r.priority ?? '', r.proxied ? 'yes' : 'no', ttlOf(r), notes(r).map(code).join('<br>')].join(' | ')} |`;
+  const row = r => `| ${[cell(r.type), cell(r.name), cell(contentOf(r)), r.priority ?? '', r.proxied ? 'yes' : 'no', ttlOf(r), notes(r).map(cell).join('<br>')].join(' | ')} |`;
   const lines = [
     `# DNS records of ${zone} on ${time(takenAt)}`, '',
     changes ? `Saved because ${count(changes.length, 'record')} changed after ${time(since)}.` : 'The first copy of this zone.', '',

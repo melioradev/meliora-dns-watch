@@ -208,6 +208,7 @@ test('text in records can’t break the table, the email or the subject', async 
   await run(w);
   const markdown = w.files.get(w.saved('.md')[1]);
   assert.ok(markdown.includes('```"a \\| b ``c`` \\u000a## Not a heading\\u202e"```'));
+  assert.ok(markdown.includes('  - Now: ```"a | b ``c`` \\u000a## Not a heading\\u202e" · DNS only'));
   assert.doesNotMatch(markdown, /^## Not a heading/m);
   assert.equal(markdown.split('\n').filter(l => l.startsWith('| `')).length, 10);
   assert.equal(w.mails[0].subject, 'DNS changed on example.com: 1 added');
